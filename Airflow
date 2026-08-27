@@ -1,0 +1,459 @@
+export const AirFlowTheme = {
+navy: "#0B1220",
+blue: "#2563EB",
+cyan: "#38BDF8",
+green: "#22C55E",
+amber: "#FACC15",
+red: "#EF4444",
+purple: "#A855F7"
+};
+import { initializeApp, getApps } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+
+const firebaseConfig = {
+apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+messagingSenderId:
+process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
+};
+
+const app =
+getApps().length > 0
+? getApps()[0]
+: initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+import {
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+sendEmailVerification,
+signOut
+} from "firebase/auth";
+
+import {
+doc,
+setDoc,
+serverTimestamp
+} from "firebase/firestore";
+
+import { auth, db } from "./firebase";
+
+export async function registerUser(
+name: string,
+email: string,
+password: string
+) {
+const result =
+await createUserWithEmailAndPassword(
+auth,
+email,
+password
+);
+
+await setDoc(
+doc(db, "users", result.user.uid),
+{
+uid: result.user.uid,
+name,
+email,
+createdAt: serverTimestamp()
+}
+);
+
+await sendEmailVerification(
+result.user
+);
+
+return result.user;
+}
+
+export async function loginUser(
+email: string,
+password: string
+) {
+return signInWithEmailAndPassword(
+auth,
+email,
+password
+);
+}
+
+export async function logoutUser() {
+return signOut(auth);
+}
+export default function Dashboard() {
+return (
+<div className="p-6 text-white bg-[#0B1220] min-h-screen">
+
+<h1 className="text-4xl font-bold">
+Parent Dashboard
+</h1>
+
+<div className="bg-slate-900 mt-6 p-6 rounded-3xl">
+
+<h2>Maya's Trip</h2>
+
+<p>ATL → MCO</p>
+
+<p>Flight DL245</p>
+
+<p>🟢 Gate B5</p>
+
+import {
+doc,
+setDoc,
+serverTimestamp
+} from "firebase/firestore";
+
+import { db } from "./firebase";
+
+export async function createTrip(
+id: string,
+trip: any
+) {
+
+await setDoc(
+doc(db, "trips", id),
+{
+...trip,
+createdAt: serverTimestamp(),
+status: "PENDING_PAYMENT"
+function segment(length:number){
+
+const chars =
+"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+return Array.from(
+{ length },
+() =>
+chars[
+Math.floor(
+Math.random()*chars.length
+)
+]
+).join("");
+
+}
+
+export function generateAccessCode(){
+return `${segment(3)}-${segment(3)}`;
+}
+import Stripe from "stripe";
+
+export const stripe =
+new Stripe(
+process.env.STRIPE_SECRET_KEY!
+);
+import { stripe }
+from "@/lib/stripe";
+
+export async function POST(
+request: Request
+) {
+
+const body =
+await request.json();
+
+const session =
+await stripe.checkout.sessions.create({
+mode:"payment",
+
+line_items:[
+{
+price_data:{
+currency:"usd",
+unit_amount:body.price,
+
+product_data:{
+name:body.plan
+}
+},
+quantity:1
+}
+],
+
+success_url:
+`${process.env.NEXT_PUBLIC_APP_URL}/payment-success`,
+
+cancel_url:
+`${process.env.NEXT_PUBLIC_APP_URL}`
+});
+
+return Response.json({
+url:session.url
+});
+
+}
+export default function Junior() {
+return (
+<div className="bg-[#0B1220] text-white p-6 min-h-screen">
+
+<h1 className="text-4xl font-bold">
+👋 Hi Maya!
+</h1>
+
+<div className="space-y-4 mt-8">
+
+<div>✅ Security</div>
+
+<div>✅ Gate B5</div>
+
+<div>🟡 Boarding</div>
+
+<div>⚪ Flight</div>
+
+<div>⚪ Landed</div>
+
+<div>⚪ Guardian</div>
+
+</div>
+
+</div>
+);
+}
+export default function Teen() {
+return (
+<div className="bg-[#0B1220] text-white p-6 min-h-screen">
+
+<h1 className="text-4xl">
+Maya's Journey
+</h1>
+
+<p className="mt-6">
+ATL → MCO
+</p>
+
+<p>
+Flight DL245
+</p>
+
+<p>
+Gate B5
+</p>
+
+<p>
+Boarding 1:45PM
+</p>
+
+</div>
+);
+}
+"use client";
+
+import { useState } from "react";
+
+export default function Family() {
+
+const [travelers,setTravelers] =
+useState([
+{
+name:"",
+type:"Junior"
+}
+]);
+
+function addTraveler(){
+
+setTravelers([
+...travelers,
+{
+name:"",
+type:"Junior"
+}
+]);
+
+}
+
+return (
+<div className="p-6">
+
+<h1>
+Family Plan
+</h1>
+
+<button
+onClick={addTraveler}
+>
+Add Traveler
+</button>
+
+</div>
+);
+
+}
+"use client";
+
+import QRCode
+from "react-qr-code";
+
+export default function Handoff() {
+
+return (
+
+<div className="bg-[#0B1220] min-h-screen flex justify-center items-center">
+
+<QRCode
+value="AIRFLOW-HANDOFF-123"
+/>
+
+</div>
+
+);
+
+}
+"use client";
+
+import {
+GoogleMap,
+Marker,
+LoadScript
+}
+from "@react-google-maps/api";
+
+export default function ParentLiveMap() {
+
+const center = {
+lat:33.6407,
+lng:-84.4277
+};
+
+return (
+
+<LoadScript
+googleMapsApiKey={
+process.env
+.NEXT_PUBLIC_GOOGLE_MAPS_KEY!
+}
+>
+
+<GoogleMap
+zoom={15}
+center={center}
+mapContainerStyle={{
+width:"100%",
+height:"500px"
+}}
+>
+
+<Marker
+position={center}
+/>
+
+</GoogleMap>
+
+</LoadScript>
+
+);
+
+}
+import Tesseract
+from "tesseract.js";
+
+export async function scanBoardingPass(
+file: File
+){
+
+const result =
+await Tesseract.recognize(
+file,
+"eng"
+);
+
+return result.data.text;
+
+}
+export const PLANS = {
+JUNIOR_MONTHLY: {
+id: "junior-monthly",
+name: "Junior Monthly",
+amount: 1200, // $12.00
+interval: "month",
+type: "Junior",
+},
+
+JUNIOR_YEARLY: {
+id: "junior-yearly",
+name: "Junior Yearly",
+amount: 7500, // $75.00
+interval: "year",
+type: "Junior",
+},
+
+TEEN_MONTHLY: {
+id: "teen-monthly",
+name: "Teen Monthly",
+amount: 1500, // $15.00
+interval: "month",
+type: "Teen",
+},
+
+TEEN_YEARLY: {
+id: "teen-yearly",
+name: "Teen Yearly",
+amount: 9900, // $99.00
+interval: "year",
+type: "Teen",
+},
+
+FAMILY_YEARLY: {
+id: "family-yearly",
+name: "Family Yearly",
+amount: 12000, // $120.00
+interval: "year",
+type: "Family",
+unlimitedTravelers: true,
+},
+};
+``
+import { PLANS } from "@/config/plans";
+
+export default function PlansPage() {
+return (
+<div className="min-h-screen bg-[#0B1220] text-white p-6">
+
+<h1 className="text-4xl font-bold mb-6">
+Choose Your AirFlow Plan
+</h1>
+
+<div className="space-y-4">
+
+<div className="bg-slate-900 p-6 rounded-3xl">
+<h2>🧒 Junior</h2>
+<p>$12/month</p>
+<p>$75/year</p>
+</div>
+
+<div className="bg-slate-900 p-6 rounded-3xl">
+<h2>🧑 Teen</h2>
+<p>$15/month</p>
+<p>$99/year</p>
+</div>
+
+<div className="bg-slate-900 p-6 rounded-3xl">
+<h2>👨‍👩‍👧‍👦 Family</h2>
+<p>$120/year</p>
+<p>Unlimited Travelers</p>
+</div>
+
+</div>
+
+</div>
+);
+}
+body: JSON.stringify({
+planName: "Junior Yearly",
+price: 7500
+})
+body: JSON.stringify({
+planName: "Teen Yearly",
+price: 9900
+})
+body: JSON.stringify({
+planName: "Family Yearly",
+price: 12000
+})
